@@ -6,6 +6,7 @@ import cors from "cors";
 import { middleware } from "./middlewares/middleware";
 import { blogRouter } from "./routes/blogRoutes";
 import { prisma } from "../lib/prisma";
+import { initializeNeatLogs, shutdownNeatLogs } from "./lib/neatlogs";
 
 const app = express();
 
@@ -47,6 +48,25 @@ app.get("/check", middleware, async (req, res) => {
     });
 });
 
-app.listen(3000, () => {
-    console.log("Port is listening on 3000");
+async function startServer() {
+    await initializeNeatLogs();
+
+    const server = app.listen(3000, () => {
+        console.log("Port is listening on 3000");
+    });
+
+    const stop = async () => {
+        server.close(async () => {
+            await shutdownNeatLogs();
+            process.exit(0);
+        });
+    };
+
+    process.once("SIGINT", stop);
+    process.once("SIGTERM", stop);
+}
+
+startServer().catch((error) => {
+    console.error("Failed to start server", error);
+    process.exit(1);
 });
