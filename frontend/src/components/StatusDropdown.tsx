@@ -11,8 +11,6 @@ const statuses = [
 const OPTIONS = [
     { e: "Home" },
     { e: "Dashboard" },
-    { e: "Drafts" },
-    { e: "Posts" },
 ];
 
 export function StatusDropdown() {

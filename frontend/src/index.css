@@ -44,7 +44,7 @@
     max-width: 380px;
     height: auto !important;
   }
-  .auth-card > img,
+  .auth-card h1 > img,
   .auth-dots {
     display: none !important;
   }

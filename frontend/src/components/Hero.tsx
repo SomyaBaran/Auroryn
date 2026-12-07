@@ -68,19 +68,6 @@ export function Hero() {
                         <StatusDropdown />
                     </div>
                     <SlashDropdown />
-                    <div className="flex items-center justify-between px-2 py-2 border-t border-[rgba(220,60,120,0.10)]">
-                        <div className="flex items-center gap-3">
-                            <button
-                                className="flex items-center gap-1.5 rounded-full px-3 py-1 text-white/85 text-[11.5px] tracking-widest"
-                                style={{ background: 'linear-gradient(135deg, #c42866 0%, #e03870 100%)' }}
-                            >
-                                <span>+ aurora </span>
-                            </button>
-                        </div>
-                        <button className="w-8 h-8 bg-[#1a0810] rounded-lg flex items-center justify-center text-white/40 border border-[rgba(220,60,120,0.12)]">
-                            →
-                        </button>
-                    </div>
                 </div>
             </div>
         </div>

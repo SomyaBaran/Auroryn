@@ -2,7 +2,7 @@ import { useState } from "react";
 import SignUpUser from "../api/signup";
 import LoginUser from "../api/login";
 import { useNavigate } from "react-router";
-import { LockIcon, MailIcon, SocialRow, UserIcon } from "../assets/svgs";
+import { LockIcon, MailIcon, UserIcon } from "../assets/svgs";
 import image from "../assets/image.png";
 
 export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
@@ -42,6 +42,10 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
             setRegisterError("Please fill in all three fields.");
             return;
         }
+        if (password.length < 8) {
+            setRegisterError("Password must be at least 8 characters.");
+            return;
+        }
         authenticate(() => SignUpUser(email, password, username), setRegisterError);
     }
 
@@ -59,17 +63,15 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
             data-mode={isLogin ? "login" : "register"}
             style={{ width: 760, height: 480, borderRadius: 20 }}
         >
-            <img
-                src={image}
-                alt="image"
-                className="absolute top-12 left-4 w-18 h-18 ml-3 object-contain bg-transparent"
-            />
             {/* registration form */}
             <div
                 className="auth-form auth-form-register absolute top-0 left-0 flex flex-col items-center justify-center"
                 style={{ width: "45%", height: "100%", padding: "0 36px" }}
             >
-                <h1 className="text-[2.1rem] font-extrabold text-[#302F2A] ml-11 mb-6 text-center">Registration</h1>
+                <h1 className="relative text-[2.1rem] font-extrabold text-[#302F2A] ml-11 mb-6 text-center">
+                    <img src={image} alt="" className="absolute right-full top-1/2 -translate-y-1/2 -mr-2 w-18 h-18 max-w-none object-contain" />
+                    Registration
+                </h1>
                 <div className="relative w-full mb-3">
                     <input placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} className="border-none bg-[#F2F1F3] w-full h-[44px] px-[14px] pr-[44px] rounded-[10px] text-[14px] outline-none text-gray-900" />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"><UserIcon /></div>
@@ -86,8 +88,6 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
                 <button onClick={handleRegister} disabled={busy} className="disabled:opacity-60 w-full h-[44px] bg-[#c2216c] hover:bg-[#e86b95] text-white font-bold rounded-[8px] duration-200 text-[15px] mb-3">
                     {busy ? "Please wait…" : "Register"}
                 </button>
-                <p className="text-[#4d4d4d] text-[12px] mb-2 text-center">or register with social platforms</p>
-                <SocialRow />
             </div>
 
             {/* login form */}
@@ -100,17 +100,14 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
                     <input placeholder="Email" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} className="border-none bg-[#F2F1F3] w-full h-[44px] px-[14px] pr-[44px] rounded-[10px] text-[14px] outline-none text-gray-900" />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"><UserIcon /></div>
                 </div>
-                <div className="relative w-full mb-2">
+                <div className="relative w-full mb-4">
                     <input placeholder="Password" type="password" value={loginPassword} onChange={e => setLoginPassword(e.target.value)} className="border-none bg-[#F2F1F3] w-full h-[44px] px-[14px] pr-[44px] rounded-[10px] text-[14px] outline-none text-gray-900" />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"><LockIcon /></div>
                 </div>
-                <a href="#" className="self-end text-[12px] text-[#f482cc] hover:text-[#d45d8b] mb-4 transition-colors">Forgot Password?</a>
                 {loginError && <p role="alert" className="text-[#a3123f] text-[12px] font-semibold mb-2 text-center">{loginError}</p>}
                 <button onClick={handleLogin} disabled={busy} className="disabled:opacity-60 w-full h-[44px] bg-[#b02563] hover:bg-[#e86ba5] text-white font-bold rounded-[8px] duration-200 text-[15px] mb-3">
                     {busy ? "Please wait…" : "Login"}
                 </button>
-                <p className="text-[#4d4d4d] text-[12px] mb-2 text-center">or login with social platforms</p>
-                <SocialRow />
             </div>
 
             {/* sliding div */}
