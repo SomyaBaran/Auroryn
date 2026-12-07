@@ -1,44 +1,40 @@
 import { useEffect, useState } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Navigate } from "react-router";
 import { getUserPost } from "../api/post";
 import { Sidebar } from "../components/Sidebar";
 import { PostCard, type Blog } from "../components/PostCard";
 import pink from "../assets/pink.jpg";
 import { useLoggedIn } from "../hooks/useLoggedIn";
+import { PageMessage } from "../components/PageMessage";
 
 const TABS = ["Posts", "Drafts"] as const;
 type Tab = typeof TABS[number];
 export function Dashboard() {
     const [blogs, setBlogs] = useState<Blog[]>([]);
     const [loading, setLoading] = useState(true);
-    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [loadError, setLoadError] = useState("");
     const [activeNav] = useState("home");
     const [activeTab, setActiveTab] = useState<Tab>("Posts");
-    const navigate = useNavigate();
+    const { loggedIn, loading: checking, error } = useLoggedIn();
 
     useEffect(() => {
-        const load = async () => {
-            try {
-                setLoading(true);
-                const data = await getUserPost(navigate);
-                setBlogs(data.blogs ?? []);
-            } catch (e) {
-                console.error(e);
-            } finally {
-                setLoading(false);
-            }
-        };
-        load();
-    }, [navigate]);
+        if (!loggedIn) return;
+        getUserPost()
+            .then(setBlogs)
+            .catch((e: Error) => setLoadError(e.message))
+            .finally(() => setLoading(false));
+    }, [loggedIn]);
 
-    const { loggedIn, loading: Load } = useLoggedIn();
-    if (Load) {
-        return null;
+    if (checking) {
+        return <PageMessage text="Loading…" />;
+    }
+    if (error) {
+        return <PageMessage text={error} showHome />;
     }
     if (!loggedIn) {
-        return <Navigate to="/auth" />
+        return <Navigate to="/auth" replace state={{ from: "/dashboard" }} />
     }
-    
+
     const allPosts = blogs;
     const drafts = blogs.filter(b => !b.published);
     const displayed = activeTab === "Drafts" ? drafts : allPosts;
@@ -58,21 +54,14 @@ export function Dashboard() {
                         height: 100vh !important; align-self: flex-start !important;
                         border-right: 1px solid #2f3336 !important;
                     }
-                    .a-overlay { display: none !important; }
                 }
                 
             `}</style>
 
-            {/* Overlay */}
-            {sidebarOpen && (
-                <div className="a-overlay" onClick={() => setSidebarOpen(false)}
-                    style={{ position: "fixed", inset: 0, background: "rgba(91,112,131,0.4)", zIndex: 40 }} />
-            )}
-
             <Sidebar activeNav={activeNav} showLogout={true} />
 
             {/* ── MAIN COLUMN ── */}
-            <main style={{ flex: 1, maxWidth: "1100px", borderLeft: "1px solid #2f3336", borderRight: "1px solid #2f3336", minHeight: "100vh", margin: "0 auto" }}>
+            <main style={{ flex: 1, minWidth: 0, maxWidth: "1100px", borderLeft: "1px solid #2f3336", borderRight: "1px solid #2f3336", minHeight: "100vh", margin: "0 auto" }}>
 
 
                 <div style={{ position: "sticky", top: 0, zIndex: 30, background: "rgba(0,0,0,0.85)", backdropFilter: "blur(12px)", borderBottom: "1px solid #2f3336" }}>
@@ -129,6 +118,8 @@ export function Dashboard() {
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "80px 0", gap: "16px" }}>
                         <div style={{ width: "30px", height: "30px", border: "3px solid #2f3336", borderTop: "3px solid #1d9bf0", borderRadius: "50%", animation: "spin 0.7s linear infinite" }} />
                     </div>
+                ) : loadError ? (
+                    <p style={{ color: "#71767b", fontSize: "15px", textAlign: "center", padding: "80px 32px" }}>{loadError}</p>
                 ) : displayed.length === 0 ? (
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "80px 32px", textAlign: "center" }}>
                         <p style={{ color: "#71767b", fontSize: "15px" }}>
@@ -136,7 +127,7 @@ export function Dashboard() {
                         </p>
                     </div>
                 ) : (
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", padding: "16px" }}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4">
                         {displayed.map(blog => <PostCard key={blog.id} blog={blog} />)}
                     </div>
                 )}

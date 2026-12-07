@@ -14,41 +14,49 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
     const [isLogin, setIsLogin] = useState(false);
     const navigate = useNavigate();
 
-    const handleRegister = async () => {
-        if (email && password && username) {
-            const data = await SignUpUser(email, password, username);
+    const [registerError, setRegisterError] = useState("");
+    const [loginError, setLoginError] = useState("");
+    const [busy, setBusy] = useState(false);
+
+    const authenticate = async (call: () => Promise<{ token: string }>, setError: (message: string) => void) => {
+        setError("");
+        setBusy(true);
+        try {
+            const data = await call();
             localStorage.setItem("token", data.token);
-
-            if (data.token) {
-                if (onSuccess) {
-                    onSuccess();
-                }
-                else {
-                    navigate("/");
-                }
-            }
-        }
-    }
-
-    const handleLogin = async () => {
-        if (!loginEmail || !loginPassword) {
-            return;
-        }
-        const data = await LoginUser(loginEmail, loginPassword);
-        localStorage.setItem("token", data.token);
-        if (data.token) {
             if (onSuccess) {
                 onSuccess();
             }
             else {
                 navigate("/");
             }
+        } catch (e) {
+            setError(e instanceof Error ? e.message : "Something went wrong.");
+        } finally {
+            setBusy(false);
         }
+    }
+
+    const handleRegister = () => {
+        if (!email || !password || !username) {
+            setRegisterError("Please fill in all three fields.");
+            return;
+        }
+        authenticate(() => SignUpUser(email, password, username), setRegisterError);
+    }
+
+    const handleLogin = () => {
+        if (!loginEmail || !loginPassword) {
+            setLoginError("Please enter your email and password.");
+            return;
+        }
+        authenticate(() => LoginUser(loginEmail, loginPassword), setLoginError);
     }
 
     return (
         <div
-            className="relative bg-[#ffc3de] overflow-hidden shadow-2xl"
+            className="auth-card relative bg-[#ffc3de] overflow-hidden shadow-2xl"
+            data-mode={isLogin ? "login" : "register"}
             style={{ width: 760, height: 480, borderRadius: 20 }}
         >
             <img
@@ -58,7 +66,7 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
             />
             {/* registration form */}
             <div
-                className="absolute top-0 left-0 flex flex-col items-center justify-center"
+                className="auth-form auth-form-register absolute top-0 left-0 flex flex-col items-center justify-center"
                 style={{ width: "45%", height: "100%", padding: "0 36px" }}
             >
                 <h1 className="text-[2.1rem] font-extrabold text-[#302F2A] ml-11 mb-6 text-center">Registration</h1>
@@ -74,8 +82,9 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
                     <input placeholder="Password" type="password" value={password} onChange={e => setPassword(e.target.value)} className="border-none bg-[#F2F1F3] w-full h-[44px] px-[14px] pr-[44px] rounded-[10px] text-[14px] outline-none text-gray-900" />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"><LockIcon /></div>
                 </div>
-                <button onClick={handleRegister} className="w-full h-[44px] bg-[#c2216c] hover:bg-[#e86b95] text-white font-bold rounded-[8px] duration-200 text-[15px] mb-3">
-                    Register
+                {registerError && <p role="alert" className="text-[#a3123f] text-[12px] font-semibold mb-2 text-center">{registerError}</p>}
+                <button onClick={handleRegister} disabled={busy} className="disabled:opacity-60 w-full h-[44px] bg-[#c2216c] hover:bg-[#e86b95] text-white font-bold rounded-[8px] duration-200 text-[15px] mb-3">
+                    {busy ? "Please wait…" : "Register"}
                 </button>
                 <p className="text-[#4d4d4d] text-[12px] mb-2 text-center">or register with social platforms</p>
                 <SocialRow />
@@ -83,7 +92,7 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
 
             {/* login form */}
             <div
-                className="absolute top-0 right-0 flex flex-col items-center justify-center"
+                className="auth-form auth-form-login absolute top-0 right-0 flex flex-col items-center justify-center"
                 style={{ width: "45%", height: "100%", padding: "0 36px" }}
             >
                 <h1 className="text-[2rem] font-extrabold text-[#302F2A] mb-6 text-center">Login</h1>
@@ -96,8 +105,9 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"><LockIcon /></div>
                 </div>
                 <a href="#" className="self-end text-[12px] text-[#f482cc] hover:text-[#d45d8b] mb-4 transition-colors">Forgot Password?</a>
-                <button onClick={handleLogin} className="w-full h-[44px] bg-[#b02563] hover:bg-[#e86ba5] text-white font-bold rounded-[8px] duration-200 text-[15px] mb-3">
-                    Login
+                {loginError && <p role="alert" className="text-[#a3123f] text-[12px] font-semibold mb-2 text-center">{loginError}</p>}
+                <button onClick={handleLogin} disabled={busy} className="disabled:opacity-60 w-full h-[44px] bg-[#b02563] hover:bg-[#e86ba5] text-white font-bold rounded-[8px] duration-200 text-[15px] mb-3">
+                    {busy ? "Please wait…" : "Login"}
                 </button>
                 <p className="text-[#4d4d4d] text-[12px] mb-2 text-center">or login with social platforms</p>
                 <SocialRow />
@@ -105,7 +115,7 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
 
             {/* sliding div */}
             <div
-                className={`absolute top-0 h-full z-10 ${isLogin ? "overlay-to-left" : "overlay-to-right"}`}
+                className={`auth-overlay absolute top-0 h-full z-10 ${isLogin ? "overlay-to-left" : "overlay-to-right"}`}
                 style={{ left: "45%", width: "55%", borderRadius: "140px 0 0 140px", background: "#d52081" }}
             >
                 <div
@@ -117,7 +127,7 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
                     style={{ width: 180, height: 180, bottom: -50, left: 110, background: "rgba(255,255,255,0.08)" }}
                 />
 
-                <div className="relative h-full w-full overflow-hidden flex items-center justify-center">
+                <div className="auth-panel relative h-full w-full overflow-hidden flex items-center justify-center">
                     <div
                         className="absolute inset-0 flex flex-col items-center justify-center text-center px-10"
                         style={{
@@ -149,7 +159,7 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
                         </button>
                     </div>
                     <div
-                        className="absolute flex items-center gap-2"
+                        className="auth-dots absolute flex items-center gap-2"
                         style={{ top: "69%" }}
                     >
                         <div style={{

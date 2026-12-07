@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { BACKEND_URL } from "../lib/env";
+import { ApiError, request } from "../api/request";
 
 type User = {
     id: string,
@@ -9,48 +9,37 @@ type User = {
     lastName: string | null,
 }
 export function useLoggedIn() {
-    const [loggedIn, setLoggedIn] = useState(false);
     const [loading, setLoading] = useState(true);
     const [user, setUser] = useState<User | null>(null);
+    // Set when we couldn't find out, e.g. the server is down. Not the same as logged out.
+    const [error, setError] = useState("");
 
-    const checkAuth = useCallback(async () => {
+    const checkAuth = useCallback(() => {
         const token = localStorage.getItem("token");
-        if (!token) {
-            setLoggedIn(false);
-            setUser(null);
-            setLoading(false);
-            return;
-        }
+        const check = token ? request<{ user: User }>("/check") : Promise.resolve(null);
 
-        try {
-            const response = await fetch(`${BACKEND_URL}/check`, {
-                method: "GET",
-                headers: {
-                    "Authorization": token,
-                    "Content-Type": "application/json"
-                }
-            });
-
-            const data = await response.json();
-            if (data.error) {
-                setLoggedIn(false);
+        return check
+            .then(data => {
+                setUser(data?.user ?? null);
+                setError("");
+            })
+            .catch((e: unknown) => {
                 setUser(null);
-            } else {
-                setLoggedIn(true);
-                setUser(data.user);
-            }
-        }
-        catch {
-            setLoggedIn(false);
-            setUser(null);
-        }
-        setLoading(false);
+                if (e instanceof ApiError && (e.status === 401 || e.status === 404)) {
+                    // Don't discard a newer login made while this check was in flight.
+                    if (localStorage.getItem("token") === token) {
+                        localStorage.removeItem("token");
+                    }
+                } else {
+                    setError(e instanceof Error ? e.message : "Something went wrong.");
+                }
+            })
+            .finally(() => setLoading(false));
     }, []);
 
     useEffect(() => {
         checkAuth();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [checkAuth]);
 
-    return { loggedIn, loading, user, refetch: checkAuth };
+    return { loggedIn: !!user, loading, user, error, refetch: checkAuth };
 }

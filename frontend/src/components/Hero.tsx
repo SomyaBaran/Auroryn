@@ -3,9 +3,9 @@ import { SlashDropdown } from "./StatusDropdown";
 
 export function Hero() {
     return (
-        <div className="flex flex-col items-center justify-center gap-8">
+        <div className="w-full flex flex-col items-center justify-center gap-8 px-4">
 
-            <h1 className="text-5xl font-semibold text-white/60 text-center">
+            <h1 className="text-4xl sm:text-5xl font-semibold text-white/60 text-center">
                 Don't Just Think It.
                 <br />
                 <span className="text-white/40">Post It.</span>
@@ -43,7 +43,7 @@ export function Hero() {
             </p>
 
             <div
-                className="w-[600px] rounded-2xl p-[1px]"
+                className="w-full max-w-[600px] rounded-2xl p-[1px]"
                 style={{
                     background: 'linear-gradient(105deg, rgba(220,60,120,0.35) 0%, rgba(255,255,255,0.06) 50%, rgba(200,40,100,0.25) 100%)',
                     boxShadow: '0 0 40px rgba(220,60,120,0.08), 0 2px 20px rgba(0,0,0,0.6)',

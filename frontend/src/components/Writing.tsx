@@ -1,22 +1,38 @@
 import { useState } from "react";
 import writeIcon from "../assets/write.png";
-import { useNavigate } from "react-router";
+import { Navigate, useLocation, useNavigate } from "react-router";
 import AuthModal from "./AuthModal";
 import { useLoggedIn } from "../hooks/useLoggedIn";
 
-export function Writing() {
+export function Writing({ openAuth = false }: { openAuth?: boolean }) {
     const navigate = useNavigate();
 
     const [isAuthOpen, setIsAuthOpen] = useState(false);
     const { loggedIn, loading, refetch } = useLoggedIn();
 
+    // The page the visitor was trying to reach before being sent to /auth.
+    const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
+
+    const handleAuthClose = () => {
+        setIsAuthOpen(false);
+        if (openAuth) {
+            navigate("/", { replace: true });
+        }
+    }
+
     const handleAuthSuccess = () => {
         setIsAuthOpen(false);
         refetch();
+        if (openAuth) {
+            navigate(from, { replace: true });
+        }
     }
 
     if (loading) {
         return null;
+    }
+    if (openAuth && loggedIn) {
+        return <Navigate to={from} replace />;
     }
     return (
         <>
@@ -44,7 +60,7 @@ export function Writing() {
                 )}
             </div>
 
-            {isAuthOpen && <AuthModal onClose={handleAuthSuccess} />}
+            {(isAuthOpen || openAuth) && <AuthModal onClose={handleAuthClose} onSuccess={handleAuthSuccess} />}
         </>
     );
 }

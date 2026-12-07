@@ -26,11 +26,11 @@ export function Navbar() {
     const navItems = ["Home", "About", "Contact", "Profile"];
 
     return (
-        <div className="flex justify-center pt-5 fixed top-0 w-full">
+        <div className="flex justify-center pt-5 fixed top-14 md:top-0 w-full pointer-events-none">
             <div
                 ref={containerRef}
                 onMouseLeave={() => setStyle((s) => ({ ...s, opacity: 0 }))}
-                className="relative flex items-center gap-1 text-xs bg-[#151617] rounded-[8px] p-[2px]"
+                className="pointer-events-auto relative flex items-center gap-1 text-xs bg-[#151617] rounded-[8px] p-[2px]"
             >
                 <div
                     className="absolute top-[3px] h-[calc(100%-7px)] bg-pink-900/60 rounded-[6px] transition-all duration-500"

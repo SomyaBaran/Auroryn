@@ -160,14 +160,14 @@ export function ThreeBackground() {
     return (
         <div className="fixed inset-0 -z-10">
 
-            <div className="absolute top-0 left-0 z-50 flex items-center gap-1 px-6 py-3">
+            <div className="absolute top-0 left-0 z-50 flex items-center gap-1 px-6 py-3 max-[359px]:px-2">
                 <img
                     src={logo}
                     alt="Auroryn logo"
                     className="h-13 w-13 object-contain"
                 />
                 <span
-                    className="text-white font-bold tracking-[0.25em] text-lg"
+                    className="text-white font-bold tracking-[0.25em] text-lg max-[359px]:text-sm max-[359px]:tracking-[0.12em]"
                     style={{ textShadow: "0 0 12px rgba(100, 8, 57, 0.6)" }}
                 >
                     AURORYN

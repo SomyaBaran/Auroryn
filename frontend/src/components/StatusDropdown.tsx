@@ -75,7 +75,7 @@ export function SlashDropdown() {
                     value={value}
                     onChange={(e) => { setValue(e.target.value); setOpen(e.target.value === "/"); }}
                     placeholder="Press '/' to see options . . ."
-                    className="flex-1 outline-none text-white/80 text-[13.5px] font-light placeholder:text-white/22"
+                    className="flex-1 min-w-0 outline-none text-white/80 text-[13.5px] font-light placeholder:text-white/22"
                 />
             </div>
 
