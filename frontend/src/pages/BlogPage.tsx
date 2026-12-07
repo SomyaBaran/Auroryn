@@ -5,11 +5,13 @@ import { deletePost } from "../api/post";
 import { getPostById, updatePost } from "../api/post";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/mantine";
+import { useLoggedIn } from "../hooks/useLoggedIn";
 
 type Post = {
     id: string;
     title: string;
     content: Block[];
+    authorId: string;
 }
 
 export function BlogPage() {
@@ -19,6 +21,8 @@ export function BlogPage() {
     const [isEditing, setIsEditing] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
+    const { user } = useLoggedIn();
+    const isAuthor = !!user && user.id === blog?.authorId;
     useEffect(() => {
         const fetchBlog = async () => {
             if (!id) {
@@ -56,8 +60,22 @@ export function BlogPage() {
         if (!id) {
             return;
         }
-        await deletePost(id);
-        navigate("/dashboard");
+        try {
+            await deletePost(id);
+            navigate("/dashboard");
+        } catch {
+            alert("Couldn't delete the post. Please log in again and retry.");
+        }
+    };
+
+    const handleSave = async () => {
+        try {
+            await updatePost(id!, editor.document);
+            setIsEditing(false);
+        } catch {
+            // Stay in edit mode so the text isn't lost.
+            alert("Couldn't save your changes. Please log in again and retry.");
+        }
     };
 
     return (
@@ -70,36 +88,38 @@ export function BlogPage() {
                         {blog?.title}
                     </h1>
 
-                    <div ref={dropdownRef} className="absolute top-0 right-0" onMouseDown={(e) => e.stopPropagation()}>
-                        <button
-                            aria-label="options"
-                            onClick={() => setDropdownOpen(true)}
-                            className="p-2 rounded-full hover:bg-white/10 transition-colors text-gray-400 hover:text-white"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                                <circle cx="12" cy="5" r="1.5" />
-                                <circle cx="12" cy="12" r="1.5" />
-                                <circle cx="12" cy="19" r="1.5" />
-                            </svg>
-                        </button>
+                    {isAuthor && (
+                        <div ref={dropdownRef} className="absolute top-0 right-0" onMouseDown={(e) => e.stopPropagation()}>
+                            <button
+                                aria-label="options"
+                                onClick={() => setDropdownOpen(true)}
+                                className="p-2 rounded-full hover:bg-white/10 transition-colors text-gray-400 hover:text-white"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="5" r="1.5" />
+                                    <circle cx="12" cy="12" r="1.5" />
+                                    <circle cx="12" cy="19" r="1.5" />
+                                </svg>
+                            </button>
 
-                        {dropdownOpen && (
-                            <div className="absolute right-0 mt-1 w-36 bg-[#1e1e1e] border border-[#3a3a3a] rounded-xl shadow-xl z-50 overflow-hidden">
-                                <button
-                                    onClick={handleEdit}
-                                    className="w-full text-left px-4 py-2.5 text-sm text-gray-300 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2"
-                                >
-                                    Edit
-                                </button>
-                                <button
-                                    onClick={handleDelete}
-                                    className="w-full text-left px-4 py-2.5 text-sm text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors flex items-center gap-2"
-                                >
-                                    Delete
-                                </button>
-                            </div>
-                        )}
-                    </div>
+                            {dropdownOpen && (
+                                <div className="absolute right-0 mt-1 w-36 bg-[#1e1e1e] border border-[#3a3a3a] rounded-xl shadow-xl z-50 overflow-hidden">
+                                    <button
+                                        onClick={handleEdit}
+                                        className="w-full text-left px-4 py-2.5 text-sm text-gray-300 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-2"
+                                    >
+                                        Edit
+                                    </button>
+                                    <button
+                                        onClick={handleDelete}
+                                        className="w-full text-left px-4 py-2.5 text-sm text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors flex items-center gap-2"
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
 
                     <hr className="mt-6 border-t border-gray-600 w-2/3 mx-auto opacity-40" />
                 </div>
@@ -127,10 +147,7 @@ export function BlogPage() {
                                 .shine { animation: shine 2s infinite; }
                         `}</style>
                         <button
-                            onClick={async () => {
-                                await updatePost(id!, editor.document);
-                                setIsEditing(false);
-                            }}
+                            onClick={handleSave}
                             className="relative px-9 py-3 mt-9 bg-[#bd1262] text-white text-sm font-semibold rounded-lg shadow-md overflow-hidden">
                             <span className="relative z-10">Save</span>
                             <span className="absolute inset-0 shine bg-gradient-to-r from-transparent via-white/30 to-transparent" />

@@ -89,6 +89,9 @@ export async function updatePost(id: string, content: Block[]) {
         body: JSON.stringify({ content })
     });
 
+    if (!res.ok) {
+        throw new Error(`Update failed (${res.status})`);
+    }
     return res.json();
 }
 
@@ -100,6 +103,9 @@ export async function deletePost(id: string) {
             "Authorization": `Bearer ${localStorage.getItem("token")}`
         }
     });
+    if (!res.ok) {
+        throw new Error(`Delete failed (${res.status})`);
+    }
     return res.json();
 }
 
