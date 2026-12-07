@@ -1,13 +1,13 @@
 import AuthCard from "./AuthCard";
 
-export default function AuthModal({ onClose }: { onClose: () => void }) {
+export default function AuthModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs"
+            className="fixed inset-0 z-[100] flex overflow-y-auto p-4 bg-black/60 backdrop-blur-xs"
             onClick={onClose}
         >
             <div
-                className="relative"
+                className="relative m-auto"
                 onClick={(e) => e.stopPropagation()}
             >
                 <button
@@ -17,7 +17,7 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
                 >
                     ×
                 </button>
-                <AuthCard onSuccess={onClose} />
+                <AuthCard onSuccess={onSuccess} />
             </div>
         </div>
     );

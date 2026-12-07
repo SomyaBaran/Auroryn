@@ -9,7 +9,7 @@ blogRouter.post("/new", middleware, async (req: Request, res: Response) => {
     const content = req.body.content;
     //@ts-ignore
     const authorId = req.userId;
-    if (!title || !content) {
+    if (typeof title !== "string" || !title.trim() || !Array.isArray(content) || content.length === 0) {
         return res.status(400).json({
             error: "Title and description required"
         });
@@ -88,7 +88,7 @@ const requireAuthor = async (req: Request, res: Response, next: NextFunction) =>
 
 blogRouter.put("/:id", middleware, requireAuthor, async (req: Request, res: Response) => {
     const content = req.body?.content;
-    if (!content) {
+    if (!Array.isArray(content) || content.length === 0) {
         return res.status(400).json({ error: "content required" });
     }
     const blog = await prisma.blog.update({

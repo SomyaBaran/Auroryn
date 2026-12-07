@@ -1,12 +1,5 @@
-import { BACKEND_URL } from "../lib/env";
+import { request } from "./request";
 
-export default async function SignUpUser(email: string, password: string, username: string) {
-    const response = await fetch(`${BACKEND_URL}/auth/signup`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, username })
-    });
-
-    const data = await response.json();
-    return data;
+export default function SignUpUser(email: string, password: string, username: string) {
+    return request<{ token: string }>("/auth/signup", { method: "POST", body: { email, password, username } });
 }

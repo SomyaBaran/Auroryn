@@ -1,5 +1,5 @@
 import "dotenv/config";
-import express from "express";
+import express, { type NextFunction, type Request, type Response } from "express";
 import { Signup } from "./controllers/authControllers";
 import { Signin } from "./controllers/authControllers";
 import cors from "cors";
@@ -10,12 +10,13 @@ import { initializeNeatLogs, shutdownNeatLogs } from "./lib/neatlogs";
 
 const app = express();
 
-app.use(express.json());
+// CORS comes first so the browser can also read errors from the body parser.
 app.use(cors({
     origin: ["http://localhost:5173", "https://auroryn.vercel.app", "https://auroryn-eqt5.vercel.app"],
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
+app.use(express.json());
 app.use("/blog", blogRouter);
 
 app.post("/auth/signup", Signup);
@@ -46,6 +47,13 @@ app.get("/check", middleware, async (req, res) => {
         msg: "Welcome to dashboard",
         user
     });
+});
+
+// Log the details here; never send them to the browser.
+app.use((err: Error & { status?: number }, _req: Request, res: Response, _next: NextFunction) => {
+    console.error(err);
+    const status = err.status ?? 500;
+    res.status(status).json({ error: status < 500 ? "invalid request" : "something went wrong" });
 });
 
 async function startServer() {

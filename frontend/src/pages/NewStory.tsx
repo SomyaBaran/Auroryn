@@ -6,11 +6,13 @@ import "../App.css";
 import { useCreateBlockNote } from "@blocknote/react";
 import { CreatePost } from "../api/post";
 import { useLoggedIn } from "../hooks/useLoggedIn";
+import { PageMessage } from "../components/PageMessage";
 
 export default function NewStory() {
     const [title, setTitle] = useState("");
     const titleRef = useRef<HTMLTextAreaElement>(null);
-    const { loading, loggedIn } = useLoggedIn();
+    const { loading, loggedIn, error } = useLoggedIn();
+    const [publishing, setPublishing] = useState(false);
     const editor = useCreateBlockNote();
 
     const navigate = useNavigate();
@@ -23,22 +25,33 @@ export default function NewStory() {
     }, [title]);
 
     if (loading) {
-        return null;
+        return <PageMessage text="Loading…" />;
+    }
+    if (error) {
+        return <PageMessage text={error} showHome />;
     }
     if (!loggedIn) {
-        return <Navigate to="/auth" />
+        return <Navigate to="/auth" replace state={{ from: "/new-story" }} />
     }
 
     const handlePublish = async () => {
-        const document = editor.document;
-        if (!title || !document) {
-            alert("Title and content required");
+        const blocks = editor.document;
+        const hasContent = blocks.some(block =>
+            block.type !== "paragraph" || (Array.isArray(block.content) && block.content.length > 0) || block.children.length > 0);
+        if (!title.trim() || !hasContent) {
+            alert("Please add a title and some text before publishing.");
+            return;
         }
 
-        const data = await CreatePost(title, document, navigate);
-        if (data.blog.id) {
+        setPublishing(true);
+        try {
+            await CreatePost(title, blocks);
             alert("Blog Published");
             navigate("/home");
+        } catch (e) {
+            // Stay on the page so the draft isn't lost.
+            alert(e instanceof Error ? e.message : "Something went wrong.");
+            setPublishing(false);
         }
     }
 
@@ -60,8 +73,8 @@ export default function NewStory() {
                             <circle cx="19" cy="12" r="1.5" />
                         </svg>
                     </button>
-                    <button className="publish-btn" onClick={handlePublish}>
-                        Publish
+                    <button className="publish-btn" onClick={handlePublish} disabled={publishing}>
+                        {publishing ? "Publishing…" : "Publish"}
                     </button>
                 </div>
 

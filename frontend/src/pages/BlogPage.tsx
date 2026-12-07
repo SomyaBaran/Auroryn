@@ -6,6 +6,8 @@ import { getPostById, updatePost } from "../api/post";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/mantine";
 import { useLoggedIn } from "../hooks/useLoggedIn";
+import { ApiError } from "../api/request";
+import { PageMessage } from "../components/PageMessage";
 
 type Post = {
     id: string;
@@ -23,15 +25,22 @@ export function BlogPage() {
     const navigate = useNavigate();
     const { user } = useLoggedIn();
     const isAuthor = !!user && user.id === blog?.authorId;
+    const [loadError, setLoadError] = useState("");
     useEffect(() => {
-        const fetchBlog = async () => {
-            if (!id) {
-                return;
-            }
-            const res = await getPostById(id);
-            setBlog(res);
+        if (!id) {
+            return;
         }
-        fetchBlog();
+        getPostById<Post>(id)
+            .then(post => {
+                // Malformed content would crash the editor.
+                if (!Array.isArray(post.content)) {
+                    setLoadError("This story can't be displayed.");
+                    return;
+                }
+                setBlog(post);
+            })
+            .catch((e: ApiError) => setLoadError(
+                e.status === 400 || e.status === 404 ? "This story doesn't exist or was removed." : e.message));
     }, [id]);
 
     useEffect(() => {
@@ -63,8 +72,8 @@ export function BlogPage() {
         try {
             await deletePost(id);
             navigate("/dashboard");
-        } catch {
-            alert("Couldn't delete the post. Please log in again and retry.");
+        } catch (e) {
+            alert(`Couldn't delete the post. ${(e as Error).message}`);
         }
     };
 
@@ -72,11 +81,18 @@ export function BlogPage() {
         try {
             await updatePost(id!, editor.document);
             setIsEditing(false);
-        } catch {
+        } catch (e) {
             // Stay in edit mode so the text isn't lost.
-            alert("Couldn't save your changes. Please log in again and retry.");
+            alert(`Couldn't save your changes. ${(e as Error).message}`);
         }
     };
+
+    if (loadError) {
+        return <PageMessage text={loadError} showHome />;
+    }
+    if (!blog) {
+        return <PageMessage text="Loading story…" />;
+    }
 
     return (
         <div className="min-h-screen bg-[#0f0f0f] text-white flex justify-center px-4 py-10">
@@ -85,7 +101,7 @@ export function BlogPage() {
                 {/* Title Section */}
                 <div className="text-center mb-10 relative">
                     <h1 className="text-3xl md:text-4xl font-bold leading-tight">
-                        {blog?.title}
+                        {blog.title}
                     </h1>
 
                     {isAuthor && (

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import logo from "../assets/image.png";
 import { useLoggedIn } from "../hooks/useLoggedIn";
@@ -38,10 +39,17 @@ interface SidebarProps {
 export function Sidebar({ activeNav, showLogout = false }: SidebarProps) {
     const { user } = useLoggedIn();
     const navigate = useNavigate();
+    // Only matters on small screens, where the sidebar is a slide-in drawer.
+    const [open, setOpen] = useState(false);
 
     return (
+        <>
+        <button className="a-menu-btn" aria-label="Open menu" onClick={() => setOpen(true)}>
+            <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        {open && <div className="a-overlay" onClick={() => setOpen(false)} />}
         <aside
-            className="a-sidebar"
+            className={open ? "a-sidebar is-open" : "a-sidebar"}
             style={{
                 position: "fixed", top: 0, left: 0,
                 height: "100vh", width: "230px", zIndex: 50,
@@ -75,7 +83,7 @@ export function Sidebar({ activeNav, showLogout = false }: SidebarProps) {
                 {NAV.map(item => (
                     <button
                         key={item.label}
-                        onClick={() => { navigate(item.path); }}
+                        onClick={() => { setOpen(false); navigate(item.path); }}
                         style={{
                             display: "flex", alignItems: "center", gap: "20px",
                             width: "100%", padding: "12px 16px",
@@ -113,6 +121,7 @@ export function Sidebar({ activeNav, showLogout = false }: SidebarProps) {
             </div>
 
         </aside>
+        </>
     );
 }
 
