@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { type Request, type Response } from "express";
-import { middleware } from "../middlewares/middleware";
+import { type NextFunction, type Request, type Response } from "express";
+import { getUserId, middleware } from "../middlewares/middleware";
 import { prisma } from "../../lib/prisma";
 
 export const blogRouter = Router();
@@ -59,7 +59,8 @@ blogRouter.get("/:id", async (req: Request, res: Response) => {
     const blog = await prisma.blog.findUnique({
         where: { id: id as string }
     });
-    if (!blog) {
+    // Unpublished posts are visible to their author only.
+    if (!blog || (!blog.published && blog.authorId !== getUserId(req))) {
         return res.status(400).json({
             err: "blog not found"
         })
@@ -69,20 +70,37 @@ blogRouter.get("/:id", async (req: Request, res: Response) => {
     });
 });
 
-blogRouter.put("/:id", async (req: Request, res: Response) => {
-    const { id } = req.params;
-    const { content } = req.body;
+/** Lets the request through only if the logged-in user wrote the post. */
+const requireAuthor = async (req: Request, res: Response, next: NextFunction) => {
+    const blog = await prisma.blog.findUnique({
+        where: { id: req.params.id as string },
+        select: { authorId: true }
+    });
+    if (!blog) {
+        return res.status(404).json({ error: "blog not found" });
+    }
+    //@ts-ignore
+    if (blog.authorId !== req.userId) {
+        return res.status(403).json({ error: "You can only change your own posts" });
+    }
+    next();
+};
+
+blogRouter.put("/:id", middleware, requireAuthor, async (req: Request, res: Response) => {
+    const content = req.body?.content;
+    if (!content) {
+        return res.status(400).json({ error: "content required" });
+    }
     const blog = await prisma.blog.update({
-        where: { id: id as string },
+        where: { id: req.params.id as string },
         data: { content }
     });
     return res.json({ blog });
 })
 
-blogRouter.delete("/:id", async (req: Request, res: Response) => {
-    const { id } = req.params;
-    const blog = await prisma.blog.delete({
-        where: { id: id as string }
+blogRouter.delete("/:id", middleware, requireAuthor, async (req: Request, res: Response) => {
+    await prisma.blog.delete({
+        where: { id: req.params.id as string }
     });
     return res.json({
         success: true
