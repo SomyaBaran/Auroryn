@@ -14,8 +14,10 @@ if (!JWT_SECRET || JWT_SECRET.length === 0) {
 
 const SignupSchema = z.object({
     email: z.email(),
+    // Applies to new accounts only; sign-in accepts whatever was set before.
     password: z
-        .string(),
+        .string()
+        .min(8),
     username: z
         .string()
 });

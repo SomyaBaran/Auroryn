@@ -4,6 +4,7 @@ import { Signup } from "./controllers/authControllers";
 import { Signin } from "./controllers/authControllers";
 import cors from "cors";
 import { middleware } from "./middlewares/middleware";
+import { loginLimit } from "./middlewares/loginLimit";
 import { blogRouter } from "./routes/blogRoutes";
 import { prisma } from "../lib/prisma";
 import { initializeNeatLogs, shutdownNeatLogs } from "./lib/neatlogs";
@@ -16,11 +17,12 @@ app.use(cors({
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
+// Posts can be long; everything else keeps the small default limit.
+app.use("/blog", express.json({ limit: "2mb" }), blogRouter);
 app.use(express.json());
-app.use("/blog", blogRouter);
 
 app.post("/auth/signup", Signup);
-app.post("/auth/signin", Signin);
+app.post("/auth/signin", loginLimit, Signin);
 
 app.get("/check", middleware, async (req, res) => {
     //@ts-ignore

@@ -23,7 +23,7 @@ export function Navbar() {
         });
     };
 
-    const navItems = ["Home", "About", "Contact", "Profile"];
+    const navItems = ["Home", "Profile"];
 
     return (
         <div className="flex justify-center pt-5 fixed top-14 md:top-0 w-full pointer-events-none">
