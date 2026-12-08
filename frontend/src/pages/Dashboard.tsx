@@ -46,7 +46,6 @@ export function Dashboard() {
                 *, *::before, *::after { font-family: 'Funnel Sans', sans-serif !important; box-sizing: border-box; }
                 ::-webkit-scrollbar { width: 0; }
                 @keyframes spin { to { transform: rotate(360deg); } }
-                @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
                 @media (min-width: 1000px) {
                     .a-sidebar {
                         transform: translateX(0) !important;

@@ -1,18 +1,16 @@
 import { useState } from "react";
 import SignUpUser from "../api/signup";
 import LoginUser from "../api/login";
-import { useNavigate } from "react-router";
 import { LockIcon, MailIcon, UserIcon } from "../assets/svgs";
 import image from "../assets/image.png";
 
-export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
+export default function AuthCard({ onSuccess }: { onSuccess: () => void }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [username, setUsername] = useState("");
     const [loginEmail, setLoginEmail] = useState("");
     const [loginPassword, setLoginPassword] = useState("");
     const [isLogin, setIsLogin] = useState(false);
-    const navigate = useNavigate();
 
     const [registerError, setRegisterError] = useState("");
     const [loginError, setLoginError] = useState("");
@@ -24,12 +22,7 @@ export default function AuthCard({ onSuccess }: { onSuccess?: () => void }) {
         try {
             const data = await call();
             localStorage.setItem("token", data.token);
-            if (onSuccess) {
-                onSuccess();
-            }
-            else {
-                navigate("/");
-            }
+            onSuccess();
         } catch (e) {
             setError(e instanceof Error ? e.message : "Something went wrong.");
         } finally {

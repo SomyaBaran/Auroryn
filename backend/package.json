@@ -4,9 +4,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "bun src/index.ts",
-    "start": "npx tsx src/index.ts",
-    "neatlogs:verify": "npx tsx src/scripts/emitNeatLogsSample.ts",
-    "neatlogs:emit-fix-candidate": "npx tsx src/scripts/emitFixCandidate.ts"
+    "start": "npx tsx src/index.ts"
   },
   "keywords": [],
   "author": "",
@@ -16,16 +14,12 @@
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.5.0",
     "@types/express": "^5.0.6",
-    "axios": "^1.14.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.5",
-    "framer-motion": "^12.38.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.3.0",
-    "neatlogs": "^1.1.12",
     "pg": "^8.20.0",
     "zod": "^4.3.6"
   },
