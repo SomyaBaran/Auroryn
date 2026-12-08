@@ -7,7 +7,6 @@ import { middleware } from "./middlewares/middleware";
 import { loginLimit } from "./middlewares/loginLimit";
 import { blogRouter } from "./routes/blogRoutes";
 import { prisma } from "../lib/prisma";
-import { initializeNeatLogs, shutdownNeatLogs } from "./lib/neatlogs";
 
 const app = express();
 
@@ -58,25 +57,14 @@ app.use((err: Error & { status?: number }, _req: Request, res: Response, _next: 
     res.status(status).json({ error: status < 500 ? "invalid request" : "something went wrong" });
 });
 
-async function startServer() {
-    await initializeNeatLogs();
-
-    const server = app.listen(3000, () => {
-        console.log("Port is listening on 3000");
-    });
-
-    const stop = async () => {
-        server.close(async () => {
-            await shutdownNeatLogs();
-            process.exit(0);
-        });
-    };
-
-    process.once("SIGINT", stop);
-    process.once("SIGTERM", stop);
-}
-
-startServer().catch((error) => {
-    console.error("Failed to start server", error);
-    process.exit(1);
+const server = app.listen(3000, () => {
+    console.log("Port is listening on 3000");
 });
+
+// Finish open requests before exiting.
+const stop = () => {
+    server.close(() => process.exit(0));
+};
+
+process.once("SIGINT", stop);
+process.once("SIGTERM", stop);

@@ -4,9 +4,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "bun src/index.ts",
-    "start": "npx tsx src/index.ts",
-    "neatlogs:verify": "npx tsx src/scripts/emitNeatLogsSample.ts",
-    "neatlogs:emit-fix-candidate": "npx tsx src/scripts/emitFixCandidate.ts"
+    "start": "npx tsx src/index.ts"
   },
   "keywords": [],
   "author": "",
