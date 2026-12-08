@@ -20,7 +20,6 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.5",
     "jsonwebtoken": "^9.0.3",
-    "neatlogs": "^1.1.12",
     "pg": "^8.20.0",
     "zod": "^4.3.6"
   },
